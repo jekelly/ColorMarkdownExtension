@@ -124,7 +124,13 @@
         {
             this.SkipWhitespace();
             if (this.MaybeString("calc"))
-                return this.ParseChannelCalc(fromColor);
+            {
+                this.SkipWhitespace();
+                this.String("(");
+                var value = this.ParseChannelCalc(fromColor);
+                this.String(")");
+                return value;
+            }
             if (this.MaybeString("r"))
                 return fromColor.R;
             if (this.MaybeString("g"))
@@ -136,9 +142,25 @@
 
         private byte ParseChannelCalc(Color fromColor)
         {
-            this.SkipWhitespace();
-            this.String("(");
-            throw new NotImplementedException();
+            byte lhs = this.ParseFromChannelExpression(fromColor);
+            if (this.MaybeString("/"))
+            {
+                return (byte)(1.0 * lhs / this.ParseFromChannelExpression(fromColor));
+            }
+            else if (this.MaybeString("*"))
+            {
+                return (byte)(1.0 * lhs * this.ParseFromChannelExpression(fromColor));
+            }
+            else if (this.MaybeString("+"))
+            {
+                return (byte)(lhs + this.ParseFromChannelExpression(fromColor));
+            }
+            else if (this.MaybeString("-"))
+            {
+                return (byte)(lhs - this.ParseFromChannelExpression(fromColor));
+            }
+
+            return lhs;
         }
 
         private Lazy<Dictionary<string, Color>> knownColors = new Lazy<Dictionary<string, Color>>(() =>
@@ -205,7 +227,7 @@
             {
                 return byte.Parse(numberStr);
             }
-            }
+        }
     }
 
     public class ParseException : Exception

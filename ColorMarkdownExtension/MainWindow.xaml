@@ -15,8 +15,10 @@
         <Rectangle Fill="{local:RelativeColor 'rgb(from red 0 255 12)'}"/>
         <Rectangle Fill="{local:RelativeColor 'rgb(from green r g b / 0.5)'}"/>
         <Rectangle Fill="{local:RelativeColor 'rgb(from #123456 r g b)'}"/>
-        <!--
         <Rectangle Fill="{local:RelativeColor 'rgb(from #123456 calc(r + 40) calc(g + 40) b)'}"/>
+        <Rectangle Fill="{local:RelativeColor 'rgb(from red calc( r - 30% ) g calc(b + 30%) )'}"/>
+        
+        <!--
         <Rectangle Fill="{local:RelativeColor 'rgb(from hwb(120deg 10% 20%) r g calc(b + 200))'}"/>
         -->
     </UniformGrid>
