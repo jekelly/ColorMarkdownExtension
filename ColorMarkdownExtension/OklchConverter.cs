@@ -137,7 +137,8 @@
                 }
             }
 
-            Token.Tokenize(input);
+            //Token.Tokenize(input);
+
 
             if (result.ColorFunction == null)
             {
@@ -269,16 +270,20 @@
     {
         public string Input { get; set; }
         private readonly RelativeColorRepresentation representation;
+        private readonly Color color;
 
         public RelativeColor(string input)
         {
-            this.Input = input;
-            this.representation = RelativeColorRepresentation.Parse(input);
+            //this.Input = input;
+            this.color = new ColorExpressionParser(input).Parse();
+            //return color;
+            //this.representation = RelativeColorRepresentation.Parse(input);
         }
 
         public override object ProvideValue(IServiceProvider serviceProvider)
         {
-            return new SolidColorBrush(this.representation.ResolvedColor);
+            //return new SolidColorBrush(this.representation.ResolvedColor);
+            return new SolidColorBrush(this.color);
         }
 
         private static (double l, double c, double h) RGBToLCH(double r, double g, double b)

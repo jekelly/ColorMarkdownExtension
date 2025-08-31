@@ -6,7 +6,12 @@
         xmlns:local="clr-namespace:WpfApp5"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        <Rectangle Fill="{local:RelativeColor 'rgb(from red 0 255 12)'}"/>
-    </Grid>
+    <UniformGrid Columns="6" Rows="4">
+        <Rectangle Fill="{local:RelativeColor 'rgb(0 255 12)'}"/>
+        <Rectangle Fill="{local:RelativeColor 'rgb(0 0 0)'}"/>
+        <Rectangle Fill="{local:RelativeColor 'rgb( 12% 12% 12%)'}"/>
+        <Rectangle Fill="{local:RelativeColor 'rgb(   12% 12% 99%  )'}"/>
+        
+        <!--<Rectangle Fill="{local:RelativeColor 'rgb(from red 0 255 12)'}"/>-->
+    </UniformGrid>
 </Window>
