@@ -1,6 +1,7 @@
 ﻿namespace ColorMarkdownExtension
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Windows.Media;
 
@@ -90,7 +91,16 @@
             if (this.MaybeString("from"))
             {
                 // handle from
-
+                var fromColor = this.ParseColor();
+                r = this.ParseFromChannelExpression(fromColor);
+                g = this.ParseFromChannelExpression(fromColor);
+                b = this.ParseFromChannelExpression(fromColor);
+                if (this.MaybeString("/") || this.MaybeString(","))
+                {
+                    a = this.ParseFromChannelExpression(fromColor);
+                }
+                this.String(")");
+                return Color.FromArgb(a, r, g, b);
             }
             else
             {
@@ -110,12 +120,73 @@
             throw new ParseException("RGB parsing with 'from' is not implemented yet.");
         }
 
-        private byte ParseNumberOrPercentage()
+        private byte ParseFromChannelExpression(Color fromColor)
         {
             this.SkipWhitespace();
+            if (this.MaybeString("calc"))
+                return this.ParseChannelCalc(fromColor);
+            if (this.MaybeString("r"))
+                return fromColor.R;
+            if (this.MaybeString("g"))
+                return fromColor.G;
+            if (this.MaybeString("b"))
+                return fromColor.B;
+            return this.ParseNumberOrPercentage();
+        }
+
+        private byte ParseChannelCalc(Color fromColor)
+        {
+            this.SkipWhitespace();
+            this.String("(");
+            throw new NotImplementedException();
+        }
+
+        private Lazy<Dictionary<string, Color>> knownColors = new Lazy<Dictionary<string, Color>>(() =>
+        {
+            return typeof(Colors).GetProperties()
+                .Where(p => p.PropertyType == typeof(Color))
+                .ToDictionary(p => p.Name.ToLowerInvariant(), p => (Color)p.GetValue(null), StringComparer.OrdinalIgnoreCase);
+        });
+
+        private Color ParseColor()
+        {
+            if (this.MaybeString("#"))
+            {
+                int end = this.span.Slice(this.position).Span.IndexOfAny(new char[] { ' ', ',', ')' });
+                if (end < 0)
+                    throw new ParseException("Expected a valid hex color code after '#'.");
+                var colorString = this.span.Slice(this.position, end + 1).ToString();
+                this.position += end;
+                return (Color)ColorConverter.ConvertFromString(colorString);
+            }
+            foreach (var kvp in this.knownColors.Value)
+            {
+                if (this.MaybeString(kvp.Key))
+                    return kvp.Value;
+            }
+            // TODO: implement color function eval
+
+            throw new ParseException("Color parsing from colors-functions is not implemented yet.");
+        }
+
+        private byte ParseNumberOrPercentage()
+        {
+            bool seenDecimalPoint = false;
+            this.SkipWhitespace();
             int start = this.position + 1;
-            while (this.position < this.span.Length - 1 && char.IsDigit(this.span.Span[this.position + 1]))
+            while (this.position < this.span.Length - 1)
+            {
+                char c = this.span.Span[this.position + 1];
+                if (c == '.')
+                {
+                    if (seenDecimalPoint)
+                        throw new ParseException("Multiple decimal points in number.");
+                    seenDecimalPoint = true;
+                }
+                else if (!char.IsDigit(c))
+                    break;
                 this.position++;
+            }
             if (start == this.position + 1)
                 throw new ParseException("Expected a number or percentage.");
             var numberStr = this.span.Span.Slice(start, this.position - start + 1).ToString();
@@ -125,11 +196,16 @@
                 var percentage = double.Parse(numberStr);
                 return (byte)(percentage / 100.0 * 255.0);
             }
+            else if (seenDecimalPoint)
+            {
+                var number = double.Parse(numberStr) * 255.0;
+                return (byte)Math.Round(number);
+            }
             else
             {
                 return byte.Parse(numberStr);
             }
-        }
+            }
     }
 
     public class ParseException : Exception
