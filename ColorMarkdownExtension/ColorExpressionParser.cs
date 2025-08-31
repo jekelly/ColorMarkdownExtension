@@ -43,17 +43,17 @@
         private Color ParseColorExpression()
         {
             this.SkipWhitespace();
-            if (this.MaybeString("rgb"))
-                return this.ParseRgb();
-            //else if (this.MatchString("rgba"))
-            //    return this.ParseRgba();
-            //else if (this.MatchString("hsl"))
+            if (this.MaybeString("rgba"))
+                return this.ParseRgba();
+            else if (this.MaybeString("rgb"))
+                return this.ParseRgba();
+            //else if (this.MaybeString("hsl"))
             //    return this.ParseHsl();
-            //else if (this.MatchString("hsla"))
+            //else if (this.MaybeString("hsla"))
             //    return this.ParseHsla();
-            //else if (this.MatchString("hsv"))
+            //else if (this.MaybeString("hsv"))
             //    return this.ParseHsv();
-            //else if (this.MatchString("hsva"))
+            //else if (this.MaybeString("hsva"))
             //    return this.ParseHsva();
             else
                 throw new ParseException("Expected a color function (rgb, rgba, hsl, hsla, hsv, hsva).");
@@ -81,8 +81,10 @@
                 throw new ParseException($"Expected '{str}'.");
         }
 
-        private Color ParseRgb()
+        private Color ParseRgba()
         {
+            byte r = 0, g = 0, b = 0, a = 255;
+
             this.String("(");
             this.SkipWhitespace();
             if (this.MaybeString("from"))
@@ -92,11 +94,17 @@
             }
             else
             {
-                var r = this.ParseNumberOrPercentage();
-                var g = this.ParseNumberOrPercentage();
-                var b = this.ParseNumberOrPercentage();
+                r = this.ParseNumberOrPercentage();
+                this.MaybeString(",");
+                g = this.ParseNumberOrPercentage();
+                this.MaybeString(",");
+                b = this.ParseNumberOrPercentage();
+                if (this.MaybeString("/") || this.MaybeString(","))
+                {
+                    a = this.ParseNumberOrPercentage();
+                }
                 this.String(")");
-                return Color.FromRgb(r, g, b);
+                return Color.FromArgb(a, r, g, b);
             }
 
             throw new ParseException("RGB parsing with 'from' is not implemented yet.");
