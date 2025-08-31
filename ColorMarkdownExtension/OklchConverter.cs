@@ -10,16 +10,17 @@
     /// </summary>
     public class RelativeColor : MarkupExtension
     {
-        private readonly Color color;
+        private readonly Lazy<SolidColorBrush> brush;
 
         public RelativeColor(string input)
         {
-            this.color = new ColorExpressionParser(input).Parse();
+            this.brush = new Lazy<SolidColorBrush>(() =>
+            {
+                var color = new ColorExpressionParser(input).Parse();
+                return new SolidColorBrush(color);
+            });
         }
 
-        public override object ProvideValue(IServiceProvider serviceProvider)
-        {
-            return new SolidColorBrush(this.color);
-        }
+        public override object ProvideValue(IServiceProvider serviceProvider) => this.brush.Value;
     }
 }
