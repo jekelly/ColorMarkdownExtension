@@ -1,4 +1,4 @@
-﻿namespace WpfApp5
+﻿namespace ColorMarkdownExtension
 {
     using System;
     using System.Collections.Generic;
