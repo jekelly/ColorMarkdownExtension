@@ -48,16 +48,8 @@
                 return this.ParseRgba();
             else if (this.MaybeString("rgb"))
                 return this.ParseRgba();
-            //else if (this.MaybeString("hsl"))
-            //    return this.ParseHsl();
-            //else if (this.MaybeString("hsla"))
-            //    return this.ParseHsla();
-            //else if (this.MaybeString("hsv"))
-            //    return this.ParseHsv();
-            //else if (this.MaybeString("hsva"))
-            //    return this.ParseHsva();
             else
-                throw new ParseException("Expected a color function (rgb, rgba, hsl, hsla, hsv, hsva).");
+                throw new ParseException("Expected a color function (rgb, rgba).");
         }
 
         private bool MaybeString(string str)
@@ -116,8 +108,6 @@
                 this.String(")");
                 return Color.FromArgb(a, r, g, b);
             }
-
-            throw new ParseException("RGB parsing with 'from' is not implemented yet.");
         }
 
         private byte ParseFromChannelExpression(Color fromColor)
